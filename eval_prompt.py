@@ -38,7 +38,7 @@ def prompt(question, system):
 
 def ask(url, question, system, max_tokens=450):
     body = {"prompt": prompt(question, system), "n_predict": max_tokens, "temperature": 0,
-            "repeat_penalty": 1.1, "repeat_last_n": -1, "cache_prompt": False}  # 1.1 is the model's own default
+            "repeat_penalty": 1.1, "repeat_last_n": 2048, "cache_prompt": False}  # 1.1 is the model's own default, over the whole text
     req = urllib.request.Request(url + "/completion", json.dumps(body).encode(), {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=600) as r:
         d = json.load(r)
