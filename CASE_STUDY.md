@@ -447,3 +447,22 @@ then confirmed. That is the actual deliverable here: not a single
 efficiency number, but a diagnosed, predictive account of *why* naive
 compression-distillation costs accuracy, and a concrete recipe that
 recovers most of it.
+
+## 11. Retest: 500 new questions, and the free alternative
+
+Two things were missing from the work above. Nobody had tried simply asking the base model to be brief, and v4's result stood on 100 questions. Each plan was written before the run it describes, in [docs/ATTEMPT_5.md](docs/ATTEMPT_5.md).
+
+**Asking for brevity.** Four instructions were tried on 200 training questions. The best kept 63.5% against 69.5% for the plain chat format, with 25% fewer tokens. The shortest cut 66% and lost 13 points. None met the rule (lose at most 2 points), so none went further.
+
+**v1 to v3 against a prompt.** `few_words` got 44% at 101.8 tokens on the published 100 questions, with no training. v1 to v3 got 45 to 51% at 86 to 94 tokens. Each was compared with the base model in its own setup: the prompt lost 20 points and saved 67% of the tokens, the fine-tunes lost 18 to 24 and saved about 70%. A prompt gets most of the way there, so those three runs are worth keeping for what they taught, not for what they saved.
+
+**v4 on new questions.** GSM8K test questions 101 to 600, all 500 answered by both models:
+
+| | Base | v4 |
+|---|---|---|
+| Accuracy (n=500, new questions) | 68.6% | **63.4%** |
+| Mean output tokens | 294.9 | **242.3** |
+
+The gap is -5.2 points, 95% range -9.6 to -0.8. The accuracy loss is real, not luck: the whole range is below zero. v4 used 17.8% fewer tokens. That is no better than the gentlest prompt, which lost 6 points for 25% fewer tokens, though on different questions.
+
+**Why the first test could not settle it.** The same 100 published questions, asked again through llama.cpp, gave 64% for the base model and 71% for v4. The published figures were 69% and 64%. A gap that can move 12 points with the software needs more questions.

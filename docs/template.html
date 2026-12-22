@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Token Optimization: Fewer Tokens, Same Answers</title>
-<meta name="description" content="Case study: four LoRA fine-tunes of Qwen2.5-1.5B to answer GSM8K math in fewer tokens. Three traded 18 to 24 points of accuracy for brevity; self-distillation held accuracy within 5 points of the base model.">
+<title>Token Optimization: What Fewer Tokens Cost</title>
+<meta name="description" content="Case study: four LoRA fine-tunes of Qwen2.5-1.5B to answer GSM8K math in fewer tokens. Three traded 18 to 24 points of accuracy for brevity; self-distillation lost the least, 5.2 points on 500 new questions.">
 <style>
   /* Self-hosted (SIL OFL, fonts/OFL.txt): no request to Google Fonts. */
   @font-face { font-family: "Schibsted Grotesk"; font-weight: 400; font-display: swap;
@@ -555,22 +555,23 @@
         <p class="caps lined">LoRA fine-tune &middot; Qwen2.5-1.5B</p>
       </div>
       <h1>Token<br>Optimization</h1>
-      <p class="spec it">4 fine-tunes &middot; n=100 held-out</p>
+      <p class="spec it">4 fine-tunes &middot; best one retested on n=500</p>
   <p class="lede side-lede" data-mode="plain">
     I taught a small free AI model to answer school math word problems in fewer words.
     The first three tries cut the words by about 70%, but the model got 18 to 24 points
     worse at getting the answer right. Working out <em>why</em> led to a fourth recipe
-    that stayed within 5 points of the original model.
+    that keeps the working-out. On 500 new questions it lost 5.2 points against the original model, in 18% fewer words.
   </p>
   <p class="lede side-lede" data-mode="expert">
     LoRA fine-tunes of Qwen2.5-1.5B-Instruct on GSM8K, scored on accuracy and mean
     output tokens together. Three runs on compressed gold labels cut tokens ~70% at an
     18 to 24 point accuracy cost. Diagnosing the cause led to self-distillation on the
-    base model's own verified-correct reasoning: 64.0% vs 69.0% base.
+    base model's own verified-correct reasoning: 64.0% vs 69.0% base on
+    100 questions, then 63.4% vs 68.6% on 500 new ones.
   </p>
       <dl class="specs">
-        <div><dt>Base accuracy</dt><dd>69.0%</dd></div>
-        <div><dt>v4 accuracy</dt><dd>64.0%</dd></div>
+        <div><dt>Base accuracy, n=500</dt><dd>68.6%</dd></div>
+        <div><dt>v4 accuracy, n=500</dt><dd>63.4%</dd></div>
         <div><dt>Fine-tunes run</dt><dd>4</dd></div>
         <div><dt>Hypotheses falsified</dt><dd>2</dd></div>
       </dl>
@@ -580,13 +581,13 @@
       </div>
     </div>
     <div class="console-main">
-      <p class="display">Three fine-tunes traded accuracy for tokens. <span class="it">The fourth didn't have to.</span></p>
+      <p class="display">Three fine-tunes traded accuracy for tokens. <span class="it">The fourth traded far less.</span></p>
       <ol class="steps">
         <li><span class="it">01</span><b>Compress</b>Train on shortened answers. Words drop, accuracy drops more.</li>
         <li><span class="it">02</span><b>Diagnose</b>Test two guesses about why. Both turn out wrong.</li>
         <li><span class="it">03</span><b>Self-distill</b>Train on the model's own correct answers instead.</li>
       </ol>
-      <p class="caps try">The trade-off, measured <span class="it">hover a dot</span></p>
+      <p class="caps try">The trade-off on the first 100 questions <span class="it">hover a dot</span></p>
       <figure class="chart-card">
         <svg id="chart" viewBox="0 0 760 330" role="img" aria-label="Accuracy against mean output tokens for the base model and four fine-tunes"></svg>
         <div class="legend">
@@ -609,14 +610,14 @@
   <div class="console-head"><span class="step-no">01</span><span class="caps">The result</span></div>
   <div class="console-body">
     <div class="console-side"><div class="side-stick">
-    <h2 data-mode="plain">The fourth recipe kept almost all of the accuracy</h2>
+    <h2 data-mode="plain">The fourth recipe kept most of the accuracy</h2>
     <h2 data-mode="expert">v4: 64.0% at 248.4 tokens, against 45 to 51% for v1 to v3</h2>
     </div></div>
     <div class="console-main">
 
   <div class="headline-num">
-    <span class="x">&minus;5</span>
-    <p>points of accuracy lost by v4, against 18 to 24 points for each of the first three fine-tunes.</p>
+    <span class="x">&minus;5.2</span>
+    <p>points of accuracy for v4 against the original model on 500 new questions (95% range &minus;9.6 to &minus;0.8), with 18% fewer tokens. On the first 100 questions it was &minus;5, and the first three fine-tunes lost 18 to 24.</p>
   </div>
 
   <p data-mode="plain">
@@ -640,6 +641,26 @@
       <tr><td><b style="color:var(--proj)">v4</b></td><td><b>self-distilled</b>, 2 epochs</td><td class="num"><b>64.0%</b></td><td class="num"><b>248.4</b></td></tr>
     </tbody>
   </table></div>
+
+  <h3>Asked again on 500 new questions</h3>
+  <p data-mode="plain">
+    100 questions is a small test, and luck can move it by several points. So the original
+    model and v4 answered 500 more that this project had never used. The rules were written
+    down first.
+  </p>
+  <p data-mode="expert">
+    GSM8K test rows 101 to 600, greedy decoding, 8-bit weights through llama.cpp, plan
+    <a href="https://github.com/Zeref538/Token-Optimization-LLM-Fine_Tuning/blob/master/docs/ATTEMPT_5.md">written before the run</a>.
+    Paired gap &minus;5.2 points, 95% bootstrap range &minus;9.6 to &minus;0.8.
+  </p>
+  <div class="tw"><table>
+    <thead><tr><th>Model</th><th class="num">Accuracy, n=500</th><th class="num">Mean tokens</th></tr></thead>
+    <tbody>
+      <tr><td>Base</td><td class="num">68.6%</td><td class="num">294.9</td></tr>
+      <tr><td><b style="color:var(--proj)">v4</b></td><td class="num"><b>63.4%</b></td><td class="num"><b>242.3</b></td></tr>
+    </tbody>
+  </table></div>
+  <p style="margin-top:16px">The accuracy loss is real, not luck: the whole 95% range (&minus;9.6 to &minus;0.8 points) is below zero.</p>
 
   <div class="note">
     <p class="kicker">The honest trade</p>
@@ -745,7 +766,23 @@
   </p>
   <div class="note"><p style="margin:0"><b>Lesson:</b> the diagnosis from runs 1 to 3 made
     a testable prediction: train on correct reasoning whose length fits the problem, and
-    accuracy should come back. It did, almost all the way.</p></div>
+    accuracy should come back. It did, most of the way.</p></div>
+
+  <h3>The free option: just ask for a short answer</h3>
+  <p data-mode="plain">
+    Training is work, and asking is free. So four short instructions were tried on the
+    original model. The gentlest used 25% fewer words and got 6 points worse. That is about what v4 lost, for a bigger saving, though on different questions. Asking for "as
+    few words as possible" scored 44% at 102 tokens on the first 100 questions, close
+    to what the first three fine-tunes did. <span class="tag">No free win</span>
+  </p>
+  <p data-mode="expert">
+    Four system prompts on 200 GSM8K train questions: 63.5% to 56.5% against 69.5% for the
+    plain chat template, at 25% to 66% fewer tokens. None met the pre-set limit of 2 points.
+    On the published 100, <code>few_words</code> scored 44% at 101.8 tokens with no
+    training, against 45 to 51% at 86 to 94 for v1 to v3. <span class="tag">No free win</span>
+  </p>
+  <div class="note"><p style="margin:0"><b>Lesson:</b> try the prompt before the fine-tune. It
+    would have shown on day one that one sentence gets close to v1, v2 and v3.</p></div>
     </div>
   </div>
 </div>
@@ -774,6 +811,7 @@ cd Token-Optimization-LLM-Fine_Tuning
 pip install -r requirements.txt
 
 python data/test_compress.py     # correctness gates for answer checking
+python eval_prompt.py --check    # scoring behind the retest
 python train.py --config configs/qwen_lora.yaml   # needs a GPU
 python eval.py --model runs/lean-v4/adapter --eval data/eval.jsonl --task gsm8k</code></pre>
   <p class="small muted">
@@ -818,7 +856,7 @@ python eval.py --model runs/lean-v4/adapter --eval data/eval.jsonl --task gsm8k<
     </nav>
   </div>
   <div class="foot-strip caps">
-    <span>Token Optimization case study</span><span>Qwen2.5-1.5B &middot; LoRA r=16 &middot; free Kaggle T4</span><span>Eval: GSM8K, n=100</span>
+    <span>Token Optimization case study</span><span>Qwen2.5-1.5B &middot; LoRA r=16 &middot; free Kaggle T4</span><span>Eval: GSM8K, n=100, then n=500</span>
   </div>
   <div class="wrap foot-base small">
     Data: GSM8K, MIT licence. Base model: Qwen2.5-1.5B-Instruct, Apache 2.0.

@@ -73,3 +73,25 @@ The published 100 questions, older check, asked again through llama.cpp.
 | `v4` | 64% | 71% | 248.4 | 243.4 |
 
 Both pass the limits (7 points, 10% of tokens), `v4` only just. The two moved in opposite directions: on the very same questions v4 went from 5 points behind to 7 points ahead (95% range -3 to +17). A 100-question score is that loose, so the 500-question test matters more than either row.
+
+## Result: `few_words` next to v1 to v3
+
+`few_words` got 44% at 101.8 tokens on the published 100 questions, with no training. v1 to v3 got 45 to 51% at 86 to 94 tokens. Each was compared with the base model in its own setup: the prompt lost 20 points and saved 67% of the tokens, the fine-tunes lost 18 to 24 and saved about 70%. So most of what those three fine-tunes did can be had by asking. It is a side check on 100 questions, for the reasons given above.
+
+## Result: v4 on new questions
+
+GSM8K test questions 101 to 600, all 500 answered by both arms. An answer is right when its last number matches.
+
+| | Base | v4 |
+|---|---|---|
+| Accuracy (n=500, new questions) | 68.6% | **63.4%** |
+| Mean output tokens | 294.9 | **242.3** |
+
+- Accuracy gap: -5.2 points, 95% range -9.6 to -0.8 (paired bootstrap, 10,000 rounds).
+- v4 won 49 questions the base model missed, and lost 75 it had right.
+- Tokens saved: 17.8%. The older 100-question test said 17%.
+- With the older text check the scores are 68.2% and 63.4%.
+
+The accuracy loss is real, not luck: the whole range is below zero.
+
+Not run yet: `v4_trained` and `chat` on the same questions.

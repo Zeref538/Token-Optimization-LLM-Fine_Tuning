@@ -3,9 +3,9 @@
 **[Live demo →](https://zeref538.github.io/Token-Optimization-LLM-Fine_Tuning/)**
 
 Fine-tune a free open-weights model (Qwen2.5-1.5B-Instruct) via LoRA to say
-the same thing in fewer tokens, without giving up accuracy. Four fine-tunes,
-two falsified hypotheses, and one recipe that actually held accuracy near
-the base model's. See [CASE_STUDY.md](CASE_STUDY.md) for the full write-up.
+the same thing in fewer tokens, and measure what that costs in accuracy. Four fine-tunes,
+two falsified hypotheses, and one recipe that lost the least: 5.2 points on
+500 new questions, for 18% fewer tokens. See [CASE_STUDY.md](CASE_STUDY.md) for the full write-up.
 
 ## Results
 
@@ -21,8 +21,8 @@ on the base model's own verified-correct reasoning** (kept only where it
 already got the right answer, 5,780 of 7,473 examples), trimming only
 genuine boilerplate (intro/closing prose) while leaving the actual
 derivation untouched, so length still scales with problem difficulty.
-Result: accuracy held to within 5 points of base, at a real but more modest
-~17% token reduction. Two hypotheses about v1-v3's cost were tested and
+Result: 5 points below base on these 100 questions (retested below), at a real
+but more modest ~17% token reduction. Two hypotheses about v1-v3's cost were tested and
 ruled out by evidence along the way:
 
 - **Not caused by the compressor deleting reasoning**: training labels
@@ -35,6 +35,30 @@ ruled out by evidence along the way:
 
 Full reasoning, the self-distillation recipe, and why it works is in
 [CASE_STUDY.md](CASE_STUDY.md).
+
+### Retest on 500 new questions
+
+100 questions is a small test, so base and v4 also answered GSM8K test
+questions this project had never used. The rules were
+[written down first](docs/ATTEMPT_5.md).
+
+| | Base | v4 |
+|---|---|---|
+| Accuracy (n=500, new questions) | 68.6% | **63.4%** |
+| Mean output tokens | 294.9 | **242.3** |
+
+- **Accuracy gap:** -5.2 points (95% range -9.6 to -0.8). The accuracy loss is real, not luck: the whole range is below zero.
+- **Tokens:** 17.8% fewer.
+- **The free alternative:** four short instructions ("be brief" and similar)
+  were tried on the untouched model first. They cut 25 to 66% of the tokens,
+  but the best one still lost 6 points (n=200 training questions). v4's trade is
+  no better: 5.2 points for 18% fewer. The questions differ, so read that as close,
+  not exact.
+- **What that says about v1 to v3:** asking for "as few words as possible"
+  scored 44% at 101.8 tokens on the same 100 questions, with no training.
+  That is 20 points below the base model in the same setup; v1 to v3 lost 18 to 24.
+- **Setup:** 8-bit model through llama.cpp, so these scores sit next to the
+  table above, not on top of it. Rerun with `eval_prompt.py`.
 
 ## Pipeline (as actually run)
 
