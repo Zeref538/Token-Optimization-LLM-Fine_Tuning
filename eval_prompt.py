@@ -1,5 +1,5 @@
 """
-Can one line of instructions do what the fine-tunes did?
+Can one line of instructions do what the fine-tunes did, and does v4's own claim hold?
 
 Scores Qwen2.5-1.5B-Instruct through a local llama.cpp server. Each question is
 asked once, always taking the likeliest next token, so a rerun gives nearly the
@@ -8,6 +8,8 @@ same answers.
     llama-server -m qwen2.5-1.5b-instruct-q8_0.gguf -ngl 99 -np 8 -c 12288 --port 8099
     python eval_prompt.py --check
     python eval_prompt.py --eval data/eval.jsonl --arm raw --out runs/prompt/raw100.jsonl
+
+The v4 arms need the server started with the adapter too: --lora v4.gguf --lora-init-without-apply
 """
 import argparse
 import json
@@ -27,18 +29,23 @@ ARMS = {
     "equations": "Show only the equations needed, no explanations. End with: Answer: <number>",
     "short_lines": "Write only the calculation steps, one short line each, then the final number.",
     "few_words": "Do not restate the question or explain. Work step by step in as few words as possible, then give the final number.",
+    "v4": None,  # the fine-tune, asked as in the published test
+    "v4_trained": None,  # the fine-tune, with the blank line its training text had after the question
 }
 
 
-def prompt(question, system):
+def prompt(question, arm):
+    system = ARMS[arm]
     if system is None:
-        return question
+        return question + ("\n\n" if arm == "v4_trained" else "")
     return f"<|im_start|>system\n{system}<|im_end|>\n<|im_start|>user\n{question}<|im_end|>\n<|im_start|>assistant\n"
 
 
-def ask(url, question, system, max_tokens=450):
-    body = {"prompt": prompt(question, system), "n_predict": max_tokens, "temperature": 0,
+def ask(url, question, arm, max_tokens=450):
+    body = {"prompt": prompt(question, arm), "n_predict": max_tokens, "temperature": 0,
             "repeat_penalty": 1.1, "repeat_last_n": 2048, "cache_prompt": False}  # 1.1 is the model's own default, over the whole text
+    if arm.startswith("v4"):
+        body["lora"] = [{"id": 0, "scale": 1.0}]
     req = urllib.request.Request(url + "/completion", json.dumps(body).encode(), {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=600) as r:
         d = json.load(r)
@@ -70,7 +77,8 @@ def compare(base, arm, rounds=10_000):
 def check():
     assert same_number("She makes $18.00.", "9*2\n#### 18") and not same_text("She makes $18.00.", "9*2\n#### 18")
     assert same_number("1,200", "#### 1200") and not same_number("no idea", "#### 5") and not same_number("19", "#### 18")
-    assert prompt("Q", None) == "Q" and prompt("Q", "S").endswith("<|im_start|>assistant\n")
+    assert prompt("Q", "raw") == prompt("Q", "v4") == "Q" and prompt("Q", "v4_trained") == "Q\n\n"
+    assert prompt("Q", "chat").endswith("<|im_start|>assistant\n")
     a = [{"question": i, "right": i < 5, "tokens": 100} for i in range(10)]
     b = [{"question": i, "right": i < 6, "tokens": 50} for i in range(10)]
     c = compare(a, b)
@@ -100,7 +108,7 @@ def main():
     start, stop = (int(x) if x else None for x in args.rows.split(":"))
     rows = read(args.eval)[start:stop]
     with ThreadPoolExecutor(8) as pool:
-        outputs = list(pool.map(lambda r: ask(args.url, r["question"], ARMS[args.arm]), rows))
+        outputs = list(pool.map(lambda r: ask(args.url, r["question"], args.arm), rows))
     done = [{"question": r["question"], "output": text, "tokens": n, "right": same_number(text, r["answer"]),
              "right_strict": same_text(text, r["answer"])} for r, (text, n) in zip(rows, outputs)]
     out = pathlib.Path(args.out)

@@ -28,3 +28,15 @@ The pick beats fine-tuning if, against `raw` on the 500 new questions, both hold
 - The low end of the 95% range for the accuracy gap is above -5 points (what v4 lost).
 
 The gap against `chat` is reported too. It shows how much comes from the instruction and how much from the chat format. A loss is published the same way.
+
+## Second question: does v4's own number hold?
+
+Added at 02:05 the same day. By then `chat`, `brief` and `equations` had their choosing scores. None of the 500 test questions had been asked.
+
+v4's claim (5 points lost, 17% fewer tokens) rests on 100 questions, which is too few to tell a 5-point loss from none. The published test also left out the blank line that v4's training text had between question and answer, so v4 was not asked the way it was taught.
+
+1. **Same weights?** The adapter file is not in this repo, so a saved copy is converted for llama.cpp. On the published 100 it should give about 64% and 248 tokens, within the limits of step 1. If not, stop.
+2. **Score on the same 500 questions**, next to `raw`: `v4` (asked as published) and `v4_trained` (with the blank line).
+3. **What changes:** the page and README report the 500-question result next to the old one, whichever way it goes. `v4_trained` becomes the recommended way to ask v4 only if its accuracy gap over `v4` has a 95% range above zero.
+
+Order, because the computer shuts down at 03:30: `raw`, the pick if there is one, `v4`, `v4_trained`, `chat`. Anything unfinished is marked so.
