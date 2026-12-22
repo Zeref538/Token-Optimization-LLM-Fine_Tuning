@@ -5,11 +5,14 @@ Scores Qwen2.5-1.5B-Instruct through a local llama.cpp server. Each question is
 asked once, always taking the likeliest next token, so a rerun gives nearly the
 same answers.
 
-    llama-server -m qwen2.5-1.5b-instruct-q8_0.gguf -ngl 99 -np 8 -c 12288 --port 8099
+    llama-server -m qwen2.5-1.5b-instruct-q8_0.gguf -ngl 99 -np 8 -c 12288 --port 8099 --cache-ram 0
     python eval_prompt.py --check
     python eval_prompt.py --eval data/eval.jsonl --arm raw --out runs/prompt/raw100.jsonl
 
-The v4 arms need the server started with the adapter too: --lora v4.gguf --lora-init-without-apply
+The v4 arms need the server started with the adapter too: --lora v4.gguf. The server then
+applies it to every request, so switch it off by default before running any other arm:
+
+    curl -X POST http://127.0.0.1:8099/lora-adapters -H "Content-Type: application/json" -d '[{"id":0,"scale":0}]'
 """
 import argparse
 import json
