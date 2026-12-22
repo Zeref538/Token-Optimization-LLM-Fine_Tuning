@@ -41,6 +41,8 @@ v4's claim (5 points lost, 17% fewer tokens) rests on 100 questions, which is to
 
 Order, because the computer shuts down at 03:30: `raw`, the pick if there is one, `v4`, `v4_trained`, `chat`. Anything unfinished is marked so.
 
+Changed at 02:25, before any test score was read: `raw` and `v4` now take turns every 100 questions, so an early stop leaves both with the same questions. The rules did not change.
+
 ## Third question: did v1 to v3 need training at all?
 
 Added at 02:15, after the choosing scores below and before this run. `few_words` cut tokens about as far as v1 to v3 did, with no training.
@@ -60,3 +62,14 @@ Run `few_words` once on the published 100 questions and set it next to v1 to v3 
 | `few_words` | 56.5% | 97.8 | -66% | 43 / 17 |
 
 **No instruction was picked.** The rule allowed a loss of 2 points and the smallest loss was 6. So the free shortcut does not keep the accuracy, and no instruction goes to the 500-question test.
+
+## Result: same setup, same weights?
+
+The published 100 questions, older check, asked again through llama.cpp.
+
+| Arm | Published | Here | Tokens published | Tokens here |
+|---|---|---|---|---|
+| `raw` | 69% | 64% | 299.4 | 304.1 |
+| `v4` | 64% | 71% | 248.4 | 243.4 |
+
+Both pass the limits (7 points, 10% of tokens), `v4` only just. The two moved in opposite directions: on the very same questions v4 went from 5 points behind to 7 points ahead (95% range -3 to +17). A 100-question score is that loose, so the 500-question test matters more than either row.
