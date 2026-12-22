@@ -40,3 +40,23 @@ v4's claim (5 points lost, 17% fewer tokens) rests on 100 questions, which is to
 3. **What changes:** the page and README report the 500-question result next to the old one, whichever way it goes. `v4_trained` becomes the recommended way to ask v4 only if its accuracy gap over `v4` has a 95% range above zero.
 
 Order, because the computer shuts down at 03:30: `raw`, the pick if there is one, `v4`, `v4_trained`, `chat`. Anything unfinished is marked so.
+
+## Third question: did v1 to v3 need training at all?
+
+Added at 02:15, after the choosing scores below and before this run. `few_words` cut tokens about as far as v1 to v3 did, with no training.
+
+Run `few_words` once on the published 100 questions and set it next to v1 to v3 (45 to 51% at 86 to 94 tokens, older check). This is a side check, not a win: those 100 questions have been used many times, and v1 to v3 were scored with different software.
+
+## Result: picking an instruction
+
+200 GSM8K training questions, each asked once per arm.
+
+| Arm | Right | Mean tokens | Tokens against `chat` | Right only in `chat` / only here |
+|---|---|---|---|---|
+| `chat` | 69.5% | 285.0 | | |
+| `brief` | 63.5% | 215.1 | -25% | 24 / 12 |
+| `equations` | 57.5% | 137.1 | -52% | 43 / 19 |
+| `short_lines` | 57.5% | 146.0 | -49% | 47 / 23 |
+| `few_words` | 56.5% | 97.8 | -66% | 43 / 17 |
+
+**No instruction was picked.** The rule allowed a loss of 2 points and the smallest loss was 6. So the free shortcut does not keep the accuracy, and no instruction goes to the 500-question test.
