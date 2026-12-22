@@ -31,7 +31,7 @@ The gap against `chat` is reported too. It shows how much comes from the instruc
 
 ## Second question: does v4's own number hold?
 
-Added at 02:05 the same day. By then `chat`, `brief` and `equations` had their choosing scores. None of the 500 test questions had been asked.
+Added at 02:00 the same day. By then `chat`, `brief` and `equations` had their choosing scores. None of the 500 test questions had been asked.
 
 v4's claim (5 points lost, 17% fewer tokens) rests on 100 questions, which is too few to tell a 5-point loss from none. The published test also left out the blank line that v4's training text had between question and answer, so v4 was not asked the way it was taught.
 
